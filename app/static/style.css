@@ -120,3 +120,43 @@ table.history td:first-child { white-space: nowrap; }
 @media (max-width: 640px) {
   .nav { gap: .35rem .9rem; }
 }
+
+/* ---- Sprint 3: goals, progress charts, dashboard ---- */
+.progress { height: .6rem; background: var(--tag-alt); border-radius: 999px; overflow: hidden; margin: .4rem 0 .2rem; }
+.progress span { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.goal + .goal { margin-top: .9rem; }
+.goal-pct { font-weight: 600; font-variant-numeric: tabular-nums; }
+.goal.achieved .goal-pct { color: var(--ok); }
+.goal p.hint { margin: 0; }
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.segmented a { padding: .4rem .8rem; text-decoration: none; color: var(--text); }
+.segmented a + a { border-left: 1px solid var(--border); }
+.segmented a[aria-current] { background: var(--brand); color: #fff; }
+.chart-card { margin-top: 1rem; }
+.chart-card select { width: auto; }
+svg.chart { width: 100%; height: auto; display: block; margin-top: .5rem; overflow: visible; }
+svg.chart .grid { stroke: var(--border); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font-size: 12px; }
+svg.chart .line-a { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; }
+svg.chart .line-a-dot { fill: var(--surface); stroke: var(--brand); stroke-width: 2.5; }
+svg.chart .line-b { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; }
+svg.chart .bar { fill: var(--brand); }
+svg.chart circle:hover, svg.chart .bar:hover { opacity: .75; }
+.legend { white-space: nowrap; margin-left: .5rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; vertical-align: middle; margin: 0 .2rem 0 .6rem; border-top: 2.5px solid var(--brand); }
+.key-b { border-top: 2px dashed var(--muted); }
+.chart-data { margin-top: .5rem; }
+.chart-data summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; margin: .5rem 0; text-align: center; font-size: .8rem; }
+.week-strip span { padding: .35rem 0; border-radius: 6px; background: var(--tag-alt); color: var(--muted); }
+.week-strip span.done { background: var(--brand); color: #fff; font-weight: 600; }
+.week-strip span.today { outline: 2px solid var(--brand); outline-offset: -2px; }
+.last-time { margin: .25rem 0 0; font-size: .9rem; color: var(--muted); }
+.goal .row { flex-wrap: nowrap; align-items: baseline; }
+.legend { white-space: normal; display: inline-block; }
+@media (max-width: 640px) {
+  svg.chart .axis { font-size: 22px; }
+  svg.chart circle { r: 6; }
+  .legend { display: block; margin: .25rem 0 0; }
+  .legend .key:first-child { margin-left: 0; }
+}

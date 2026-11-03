@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% macro data_table(caption, rows, col1, col2) %}
+<details class="chart-data"><summary>Show data</summary>
+  <table class="history"><caption class="sr-only">{{ caption }}</caption>
+    <thead><tr><th scope="col">{{ col1 }}</th><th scope="col">{{ col2 }}</th></tr></thead>
+    <tbody>{% for d, v in rows %}<tr><td>{{ short_date(d) }}, {{ d.year }}</td><td>{{ v|num }}</td></tr>{% endfor %}</tbody>
+  </table>
+</details>
+{% endmacro %}
+{% block content %}
+<div class="page-head">
+  <h1>Progress</h1>
+  <nav class="segmented" aria-label="Time range">
+    {% for key, (label, _) in ranges.items() %}
+    <a href="{{ url_for('progress.index', range=key, exercise=selected) }}" {% if key == rng %}aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+</div>
+
+<section class="card chart-card">
+  <h2 id="bw-title">Body weight ({{ unit }})</h2>
+  {% if weight_chart %}{{ weight_chart }}{{ data_table('Body weight', weights, 'Date', 'Weight (' ~ unit ~ ')') }}
+  {% else %}<p class="empty">No body weight entries in this range. <a href="{{ url_for('history.body_weight') }}">Log your weight</a>.</p>{% endif %}
+</section>
+
+<section class="card chart-card">
+  <h2 id="vol-title">Weekly volume ({{ unit }})</h2>
+  <p class="hint">Total of reps × weight for all sets, per week starting Monday.</p>
+  {% if volume_chart %}{{ volume_chart }}{{ data_table('Weekly volume', volume, 'Week of', 'Volume (' ~ unit ~ ')') }}
+  {% else %}<p class="empty">No finished workouts in this range.</p>{% endif %}
+</section>
+
+<section class="card chart-card">
+  <div class="row">
+    <h2 id="pr-title" class="grow">Personal record{% if pr.name %}: {{ pr.name }}{% endif %}</h2>
+    {% if exercises %}
+    <form method="get" class="row">
+      <input type="hidden" name="range" value="{{ rng }}">
+      <label for="exercise" class="sr-only">Exercise</label>
+      <select id="exercise" name="exercise" onchange="this.form.submit()">
+        {% for ex in exercises %}<option value="{{ ex.id }}" {% if ex.id == selected %}selected{% endif %}>{{ ex.name }}</option>{% endfor %}
+      </select>
+      <noscript><button class="button small">Show</button></noscript>
+    </form>
+    {% endif %}
+  </div>
+  {% if pr.best is not none %}<p class="hint">Best ever: <strong>{{ pr.best|num }} {{ unit }}</strong> on {{ short_date(pr.best_at) }}, {{ pr.best_at.year }}. <span class="legend"><span class="key key-a"></span> heaviest set per workout <span class="key key-b"></span> personal record</span></p>{% endif %}
+  {% if pr.chart %}{{ pr.chart }}{{ data_table('Heaviest set per workout', pr.tops, 'Workout date', 'Heaviest set (' ~ unit ~ ')') }}
+  {% elif exercises %}<p class="empty">No workouts with {{ pr.name }} in this range. Try a longer range.</p>
+  {% else %}<p class="empty">Finish a workout to see your personal records here.</p>{% endif %}
+</section>
+{% endblock %}

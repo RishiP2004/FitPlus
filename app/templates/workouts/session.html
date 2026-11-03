@@ -34,6 +34,10 @@
       <button type="submit" class="link-button danger-text" aria-label="Remove {{ ex.name }}">Remove</button>
     </form>
   </div>
+  {% if ex.last %}
+  <p class="last-time">Last time ({{ ex.last.started_at|local(false) }}):
+    {% for st in ex.last.sets %}{{ st.reps }} × {{ st.weight }} {{ unit }}{{ ', ' if not loop.last }}{% endfor %}</p>
+  {% endif %}
   {% if ex.sets %}
   <table class="sets">
     <thead><tr><th scope="col">Set</th><th scope="col">Reps</th><th scope="col">Weight ({{ unit }})</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
@@ -73,8 +77,9 @@
   {% set last = ex.sets[-1] if ex.sets else none %}
   <form method="post" action="{{ url_for('workouts.add_set', session_id=session.id, item_id=ex.id) }}" class="inline-form compact add-set">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>Reps <input name="reps" type="number" min="1" max="1000" required value="{{ last.reps if last else (ex.target_reps or '') }}"></label>
-    <label>Weight ({{ unit }}) <input name="weight" type="number" min="0" step="0.5" required value="{{ last.weight if last else '' }}"></label>
+    {% set hint = ex.last.suggest if ex.last else none %}
+    <label>Reps <input name="reps" type="number" min="1" max="1000" required value="{{ hint.reps if hint else (last.reps if last else (ex.target_reps or '')) }}"></label>
+    <label>Weight ({{ unit }}) <input name="weight" type="number" min="0" step="0.5" required value="{{ hint.weight if hint else (last.weight if last else '') }}"></label>
     <button type="submit" class="button small">Add set</button>
   </form>
 </section>

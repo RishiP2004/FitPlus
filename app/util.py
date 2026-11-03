@@ -118,3 +118,9 @@ def init_app(app):
     app.config.setdefault("DISPLAY_TZ", "America/Toronto")
     app.jinja_env.filters["local"] = fmt_local
     app.jinja_env.filters["duration"] = fmt_duration
+    app.jinja_env.filters["num"] = fmt_num
+
+
+def fmt_num(value):
+    """60.0 -> '60', 62.5 -> '62.5', 1234.5 -> '1,234.5'."""
+    return f"{value:,.1f}".rstrip("0").rstrip(".") if value is not None else ""

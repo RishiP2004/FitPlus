@@ -44,7 +44,36 @@ Weights are stored in kg and shown in the user's profile unit (kg or lb). Times 
 and shown in `DISPLAY_TZ` (default America/Toronto). Sprint 2 tables are in `app/schema/002_*.sql`
 and are applied automatically on start-up.
 
-Each story's acceptance criteria are tested in `tests/` (89 tests: 36 from Sprint 1, 53 for Sprint 2).
+## Sprint 3 (Oct 26 – Nov 6) — what's in this release (R2 – Feature complete, part 1)
+
+| ID | Story | Where |
+|---|---|---|
+| PB-27 | Request a password reset email; link expires after 1 hour | `/forgot-password`, `app/password_reset.py`, `app/mail.py` |
+| PB-28 | Set a new password from the link; old password stops working | `/reset-password/<token>` |
+| PB-29 | Create goals: target body weight, workouts per week, lift PR | `/goals/`, `app/goals.py` |
+| PB-30 | Goal progress as % complete, updated from logged data | `/goals/`, dashboard |
+| PB-31 | Body weight chart | `/progress/`, `app/progress.py`, `app/charts.py` |
+| PB-32 | Weekly volume chart | `/progress/` |
+| PB-33 | Personal record chart per exercise (exercise selectable) | `/progress/?exercise=<id>` |
+| PB-34 | Time range selector (4 weeks, 3 months, all time) for all charts | `/progress/?range=4w`, `3m`, `all` |
+| PB-35 | Dashboard: workouts this week | `/dashboard` |
+| PB-36 | Dashboard: goal progress | `/dashboard` |
+| PB-37 | Dashboard: next scheduled and last workout | `/dashboard`; schedule a template by date on its page |
+| PB-38 | Show last performance while logging | "Last time" line on each exercise; add-set form prefilled |
+
+Charts are inline SVG drawn on the server (no JavaScript library), with a "Show data" table for
+screen readers. Reset tokens are stored as SHA-256 hashes, work once, and are limited to 3 requests
+per hour per account. Sprint 3 tables are in `app/schema/003_*.sql`.
+
+Each story's acceptance criteria are tested in `tests/` (131 tests: 36 Sprint 1, 53 Sprint 2, 42 Sprint 3).
+
+### Sending password reset emails
+
+By default (`MAIL_BACKEND=console`) the email is written to the server log, which is enough for
+local testing: copy the link from the terminal. To send real emails, set either:
+
+- `MAIL_BACKEND=resend`, `RESEND_API_KEY=...`, `MAIL_FROM="FitPlus <you@yourdomain>"` (works on Render), or
+- `MAIL_BACKEND=smtp`, `MAIL_SERVER`, `MAIL_PORT` (587), `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`.
 
 ## Run it locally
 
@@ -74,6 +103,8 @@ pytest -q --cov=app
 | `SESSION_COOKIE_SECURE` | `0` | Set `1` behind HTTPS |
 | `AUTO_INIT_DB` | `1` | Migrate + seed on startup |
 | `DISPLAY_TZ` | `America/Toronto` | Timezone used to show times and filter history by date |
+| `MAIL_BACKEND` | `console` | `console`, `smtp` or `resend` (password reset email) |
+| `TRUST_PROXY` | `0` | Set `1` behind Render's proxy so emailed links use https |
 
 ## One-time setup (Sprint 1 tasks that need a person)
 
@@ -90,7 +121,8 @@ pytest -q --cov=app
 ## Project layout
 
 ```
-app/            Flask app (blueprints: main, auth, profile, exercises, routines, workouts, history)
+app/            Flask app (blueprints: main, auth, password_reset, profile, exercises, routines,
+                workouts, history, goals, progress)
   schema/       SQL migrations (SQLite + PostgreSQL)
   templates/    Jinja pages
   static/       CSS + JS

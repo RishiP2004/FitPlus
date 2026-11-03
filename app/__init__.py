@@ -25,9 +25,24 @@ def create_app(test_config=None):
         PERMANENT_SESSION_LIFETIME=timedelta(days=7),
         AUTO_INIT_DB=os.environ.get("AUTO_INIT_DB", "1") == "1",
         DISPLAY_TZ=os.environ.get("DISPLAY_TZ", "America/Toronto"),
+        # Email for password reset (see app/mail.py)
+        MAIL_BACKEND=os.environ.get("MAIL_BACKEND", "console"),
+        MAIL_FROM=os.environ.get("MAIL_FROM", "FitPlus <no-reply@fitplus.local>"),
+        MAIL_SERVER=os.environ.get("MAIL_SERVER", ""),
+        MAIL_PORT=int(os.environ.get("MAIL_PORT", "587")),
+        MAIL_USERNAME=os.environ.get("MAIL_USERNAME", ""),
+        MAIL_PASSWORD=os.environ.get("MAIL_PASSWORD", ""),
+        MAIL_USE_TLS=os.environ.get("MAIL_USE_TLS", "1") == "1",
+        RESEND_API_KEY=os.environ.get("RESEND_API_KEY", ""),
     )
     if test_config:
         app.config.update(test_config)
+
+    if os.environ.get("TRUST_PROXY") == "1":
+        # Behind Render's proxy: use the real scheme/host so emailed links are https://...
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     if app.config["SECRET_KEY"] == "dev-only-change-me" and not app.debug and not app.testing:
         app.logger.warning("SECRET_KEY is not set. Set it in the environment before deploying.")
@@ -35,7 +50,8 @@ def create_app(test_config=None):
     db.init_app(app)
     util.init_app(app)
 
-    from . import auth, exercises, history, main, profile, routines, workouts
+    from . import (auth, exercises, goals, history, main, password_reset, profile, progress,
+                   routines, workouts)
 
     app.register_blueprint(main.bp)
     app.register_blueprint(auth.bp)
@@ -44,6 +60,9 @@ def create_app(test_config=None):
     app.register_blueprint(routines.bp)
     app.register_blueprint(workouts.bp)
     app.register_blueprint(history.bp)
+    app.register_blueprint(password_reset.bp)
+    app.register_blueprint(goals.bp)
+    app.register_blueprint(progress.bp)
 
     app.before_request(csrf_protect)
     app.before_request(auth.load_logged_in_user)

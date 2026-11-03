@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Goals{% endblock %}
+{% macro err(name) %}{% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro aria(name) %}{% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% block content %}
+<h1>Goals</h1>
+<p class="muted">Progress updates automatically when you log workouts and body weight.</p>
+{% if goals %}
+<ul class="item-list">
+  {% for goal in goals %}
+  <li class="card">
+    {% include "_goal_bar.html" %}
+    <p class="hint"><a class="danger-text" href="{{ url_for('goals.delete', goal_id=goal.id) }}">Delete goal</a></p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No goals yet. Add your first one below.</p>
+{% endif %}
+
+<form method="post" class="card" novalidate id="goal-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Add a goal</h2>
+  <fieldset class="units">
+    <legend>Goal type</legend>
+    {% for key, label in types.items() %}
+    <label class="inline"><input type="radio" name="goal_type" value="{{ key }}" {% if form.goal_type == key %}checked{% endif %}> {{ label }}</label>
+    {% endfor %}
+    {{ err('goal_type') }}
+  </fieldset>
+  <div data-goal="target_weight">
+    <label for="target_weight">Target body weight ({{ unit }})</label>
+    <input id="target_weight" name="target_weight" type="number" step="0.1" inputmode="decimal" value="{{ form.target_weight or '' }}" {{ aria('target_weight') }}>
+    {{ err('target_weight') }}
+  </div>
+  <div data-goal="workouts_per_week">
+    <label for="target_workouts">Workouts per week</label>
+    <input id="target_workouts" name="target_workouts" type="number" min="1" max="14" value="{{ form.target_workouts or '3' }}" {{ aria('target_workouts') }}>
+    {{ err('target_workouts') }}
+  </div>
+  <div data-goal="lift_pr">
+    <label for="exercise_id">Exercise</label>
+    <select id="exercise_id" name="exercise_id" {{ aria('exercise_id') }}>
+      <option value="">Choose an exercise…</option>
+      {% for ex in exercises %}<option value="{{ ex.id }}" {% if form.exercise_id|string == ex.id|string %}selected{% endif %}>{{ ex.name }}</option>{% endfor %}
+    </select>
+    {{ err('exercise_id') }}
+    <label for="target_lift">Target weight ({{ unit }})</label>
+    <input id="target_lift" name="target_lift" type="number" step="0.5" inputmode="decimal" value="{{ form.target_lift or '' }}" {{ aria('target_lift') }}>
+    {{ err('target_lift') }}
+  </div>
+  <button type="submit" class="button full">Save goal</button>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='goals.js') }}" defer></script>{% endblock %}

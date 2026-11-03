@@ -9,34 +9,75 @@
     <p>Add your profile so FitPlus fits your level and goal.</p>
     <a class="button" href="{{ url_for('profile.edit') }}">Set up profile</a>
   </div>
-{% else %}
-  <div class="cards">
-    <div class="card">
-      <h2>Your profile</h2>
-      <dl class="facts">
-        <dt>Goal</dt><dd>{{ shown.goal }}</dd>
-        <dt>Level</dt><dd>{{ shown.fitness_level }}</dd>
-        <dt>Weight</dt><dd>{{ shown.weight }} {{ shown.weight_unit }}</dd>
-        <dt>Height</dt><dd>{{ shown.height }} {{ shown.height_unit }}</dd>
-        <dt>Age</dt><dd>{{ shown.age }}</dd>
-      </dl>
-      <a href="{{ url_for('profile.edit') }}">Edit profile</a>
-    </div>
-    <div class="card">
-      <h2>Exercise library</h2>
-      <p>{{ exercise_count }} exercises ready to browse.</p>
-      <a class="button" href="{{ url_for('exercises.index') }}">Browse exercises</a>
-    </div>
-    <div class="card">
-      <h2>Workouts</h2>
-      <p>{{ stats.workouts }} workout{{ '' if stats.workouts == 1 else 's' }} logged · {{ stats.templates }} template{{ '' if stats.templates == 1 else 's' }}</p>
-      {% if stats.last %}<p class="muted">Last: <a href="{{ url_for('workouts.view', session_id=stats.last.id) }}">{{ stats.last.name }}</a>, {{ stats.last.started_at|local(false) }}</p>{% endif %}
-      <p class="actions">
-        <a class="button" href="{{ url_for('workouts.start') }}">Start workout</a>
-        <a class="button secondary" href="{{ url_for('history.index') }}">History</a>
-      </p>
-      <p><a href="{{ url_for('routines.index') }}">Templates</a> · <a href="{{ url_for('history.body_weight') }}">Log body weight</a></p>
-    </div>
-  </div>
 {% endif %}
+<div class="cards">
+  <section class="card" aria-labelledby="week-title">
+    <h2 id="week-title">This week</h2>
+    <p><strong>{{ week|length }}</strong> workout{{ '' if week|length == 1 else 's' }}{% if weekly_goal %} of {{ weekly_goal.target_value|int }} planned{% endif %}</p>
+    <div class="week-strip" aria-label="Days with a workout this week">
+      {% for d in days %}<span class="{{ 'done' if d.done }}{{ ' today' if d.today }}" title="{{ d.date.strftime('%A') }}{{ ': workout done' if d.done }}">{{ d.label }}</span>{% endfor %}
+    </div>
+    {% if week %}<p class="hint">{% for w in week %}{{ w.name }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="next-title">
+    <h2 id="next-title">Next workout</h2>
+    {% if next_workout %}
+      <p><strong>{{ next_workout.name }}</strong><br>
+        <span class="muted">{% if next_workout.scheduled_date == today %}Today{% else %}{{ next_workout.scheduled_date.strftime('%A, %b') }} {{ next_workout.scheduled_date.day }}{% endif %}</span></p>
+      <form method="post" action="{{ url_for('workouts.start') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="template_id" value="{{ next_workout.template_id }}">
+        <button type="submit" class="button small">Start it now</button>
+      </form>
+    {% else %}
+      <p class="muted">Nothing scheduled. Open a <a href="{{ url_for('routines.index') }}">template</a> to schedule it.</p>
+    {% endif %}
+    <h2 class="section">Last workout</h2>
+    {% if stats.last %}
+      <p><a href="{{ url_for('workouts.view', session_id=stats.last.id) }}">{{ stats.last.name }}</a><br>
+        <span class="muted">{{ stats.last.started_at|local(false) }}</span></p>
+    {% else %}
+      <p class="muted">No finished workouts yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card" aria-labelledby="goals-title">
+    <h2 id="goals-title">Goals</h2>
+    {% for goal in goals[:3] %}{% include "_goal_bar.html" %}{% else %}
+      <p class="muted">No goals yet.</p>
+    {% endfor %}
+    <p class="section"><a href="{{ url_for('goals.index') }}">{{ 'All goals' if goals else 'Set a goal' }}</a>{% if goals|length > 3 %} ({{ goals|length }}){% endif %}</p>
+  </section>
+</div>
+
+<div class="cards">
+  <section class="card">
+    <h2>Workouts</h2>
+    <p>{{ stats.workouts }} workout{{ '' if stats.workouts == 1 else 's' }} logged · {{ stats.templates }} template{{ '' if stats.templates == 1 else 's' }}</p>
+    <p class="actions">
+      <a class="button" href="{{ url_for('workouts.start') }}">Start workout</a>
+      <a class="button secondary" href="{{ url_for('progress.index') }}">See progress</a>
+    </p>
+    <p><a href="{{ url_for('history.index') }}">History</a> · <a href="{{ url_for('history.body_weight') }}">Log body weight</a></p>
+  </section>
+  {% if profile %}
+  <section class="card">
+    <h2>Your profile</h2>
+    <dl class="facts">
+      <dt>Goal</dt><dd>{{ shown.goal }}</dd>
+      <dt>Level</dt><dd>{{ shown.fitness_level }}</dd>
+      <dt>Weight</dt><dd>{{ shown.weight }} {{ shown.weight_unit }}</dd>
+      <dt>Height</dt><dd>{{ shown.height }} {{ shown.height_unit }}</dd>
+      <dt>Age</dt><dd>{{ shown.age }}</dd>
+    </dl>
+    <a href="{{ url_for('profile.edit') }}">Edit profile</a>
+  </section>
+  {% endif %}
+  <section class="card">
+    <h2>Exercise library</h2>
+    <p>{{ exercise_count }} exercises ready to browse.</p>
+    <a class="button secondary" href="{{ url_for('exercises.index') }}">Browse exercises</a>
+  </section>
+</div>
 {% endblock %}

@@ -1,4 +1,4 @@
-"""Workout sessions (PB-17 to PB-20, PB-23 to PB-25).
+"""Workout sessions (PB-17 to PB-20, PB-23 to PB-25, PB-38).
 
 A session is saved to the database the moment it starts, and every set is saved as
 soon as it is added. An unfinished session (finished_at IS NULL) therefore survives
@@ -87,6 +87,24 @@ def session_detail(session_id, unit):
     return exercises, total_sets, fmt_weight(volume, unit)
 
 
+def last_performance(user_id, exercise_id, session):
+    """Sets from the most recent earlier finished workout with this exercise (PB-38)."""
+    prev = query_one(
+        "SELECT se.id, s.started_at FROM session_exercises se "
+        "JOIN workout_sessions s ON s.id = se.session_id "
+        "WHERE s.user_id = ? AND se.exercise_id = ? AND s.finished_at IS NOT NULL "
+        "AND (s.started_at < ? OR (s.started_at = ? AND s.id < ?)) "
+        "AND EXISTS (SELECT 1 FROM session_sets x WHERE x.session_exercise_id = se.id) "
+        "ORDER BY s.started_at DESC, s.id DESC LIMIT 1",
+        (user_id, exercise_id, session["started_at"], session["started_at"], session["id"]),
+    )
+    if prev is None:
+        return None
+    sets = query_all("SELECT set_number, reps, weight_kg FROM session_sets "
+                     "WHERE session_exercise_id = ? ORDER BY set_number, id", (prev["id"],))
+    return {"started_at": prev["started_at"], "sets": sets}
+
+
 def _renumber_sets(item_id):
     rows = query_all("SELECT id, set_number FROM session_sets WHERE session_exercise_id = ? "
                      "ORDER BY set_number, id", (item_id,))
@@ -155,6 +173,15 @@ def view(session_id):
     session = get_session(session_id, g.user["id"])
     unit = weight_unit(g.user["id"])
     exercises, total_sets, volume = session_detail(session_id, unit)
+    for ex in exercises:
+        last = last_performance(g.user["id"], ex["exercise_id"], session)
+        if last:
+            for st in last["sets"]:
+                st["weight"] = fmt_weight(st["weight_kg"], unit)
+            # Suggest the next set from last time: set N+1 if it exists, else the last one.
+            n = len(ex["sets"])
+            last["suggest"] = last["sets"][min(n, len(last["sets"]) - 1)]
+        ex["last"] = last
     return render_template(
         "workouts/session.html", session=session, exercises=exercises, total_sets=total_sets,
         volume=volume, unit=unit, active=session["finished_at"] is None,

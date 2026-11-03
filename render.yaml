@@ -18,6 +18,16 @@ services:
         value: "1"
       - key: AUTO_INIT_DB
         value: "0"
+      - key: TRUST_PROXY
+        value: "1"
+      # Password reset email (PB-27). Set MAIL_BACKEND to "resend" or "smtp" and add the
+      # matching secrets in the Render dashboard. "console" only writes emails to the logs.
+      - key: MAIL_BACKEND
+        value: console
+      - key: MAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
       - key: DATABASE_URL
         fromDatabase:
           name: fitplus-db

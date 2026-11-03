@@ -67,5 +67,31 @@
   </div>
 </form>
 
+<section class="card" id="schedule">
+  <h2>Schedule</h2>
+  <form method="post" action="{{ url_for('routines.schedule', template_id=template.id) }}" class="inline-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label for="scheduled_date">Do this workout on</label>
+      <input id="scheduled_date" name="scheduled_date" type="date" min="{{ today }}" value="{{ today }}" required>
+    </div>
+    <button type="submit" class="button secondary">Schedule</button>
+  </form>
+  {% if schedule %}
+  <ul class="plain-list">
+    {% for item in schedule %}
+    <li class="row">
+      <span class="grow">{{ item.scheduled_date.strftime('%a %b') }} {{ item.scheduled_date.day }}, {{ item.scheduled_date.year }}</span>
+      <form method="post" action="{{ url_for('routines.unschedule', item_id=item.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="back" value="{{ url_for('routines.edit', template_id=template.id) }}#schedule">
+        <button type="submit" class="link-button danger-text">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}<p class="muted">Not scheduled yet.</p>{% endif %}
+</section>
+
 <p class="section"><a class="danger-text" href="{{ url_for('routines.delete', template_id=template.id) }}">Delete this template</a></p>
 {% endblock %}
