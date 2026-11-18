@@ -50,8 +50,8 @@ def create_app(test_config=None):
     db.init_app(app)
     util.init_app(app)
 
-    from . import (auth, exercises, goals, history, main, password_reset, profile, progress,
-                   routines, workouts)
+    from . import (admin, auth, cardio, exercises, goals, history, main, password_reset, profile,
+                   progress, routines, schedule, workouts)
 
     app.register_blueprint(main.bp)
     app.register_blueprint(auth.bp)
@@ -63,6 +63,10 @@ def create_app(test_config=None):
     app.register_blueprint(password_reset.bp)
     app.register_blueprint(goals.bp)
     app.register_blueprint(progress.bp)
+    app.register_blueprint(cardio.bp)
+    app.register_blueprint(schedule.bp)
+    app.register_blueprint(admin.bp)
+    admin.init_app(app)
 
     app.before_request(csrf_protect)
     app.before_request(auth.load_logged_in_user)
@@ -77,6 +81,7 @@ def create_app(test_config=None):
         return resp
 
     @app.errorhandler(400)
+    @app.errorhandler(403)
     @app.errorhandler(404)
     def error_page(err):
         return render_template("error.html", error=err), err.code

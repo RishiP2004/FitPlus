@@ -15,10 +15,12 @@
         <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
         <a href="{{ url_for('workouts.start') }}">Workout</a>
         <a href="{{ url_for('routines.index') }}">Templates</a>
+        <a href="{{ url_for('schedule.week') }}">Plan</a>
         <a href="{{ url_for('history.index') }}">History</a>
         <a href="{{ url_for('progress.index') }}">Progress</a>
         <a href="{{ url_for('goals.index') }}">Goals</a>
         <a href="{{ url_for('exercises.index') }}">Exercises</a>
+        {% if g.user.is_admin %}<a href="{{ url_for('admin.exercises') }}">Admin</a>{% endif %}
         <a href="{{ url_for('profile.edit') }}">Profile</a>
         <form class="nav-logout" method="post" action="{{ url_for('auth.logout') }}">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

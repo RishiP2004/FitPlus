@@ -4,8 +4,9 @@ from datetime import timedelta
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .db import execute, query_all, query_one
-from .exercises import group_by_muscle, search_exercises
+from .exercises import get_visible, library
 from .security import login_required
+from .planner import active_series, add_schedule, remove_schedule
 from .util import local_today, parse_date, parse_int, utcnow
 
 bp = Blueprint("routines", __name__, url_prefix="/templates")
@@ -79,7 +80,7 @@ def _get_item(template_id, item_id):
 @login_required
 def index():
     return render_template("routines/index.html", templates=user_templates(g.user["id"]),
-                           errors={}, name="", upcoming=upcoming_schedule(g.user["id"]))
+                           errors={}, name="", upcoming=active_series(g.user["id"]))
 
 
 @bp.route("/new", methods=("POST",))
@@ -89,7 +90,7 @@ def create():
     if error:
         return render_template("routines/index.html", templates=user_templates(g.user["id"]),
                                errors={"name": error}, name=request.form.get("name", ""),
-                               upcoming=upcoming_schedule(g.user["id"])), 400
+                               upcoming=active_series(g.user["id"])), 400
     now = utcnow()
     row = execute(
         "INSERT INTO workout_templates (user_id, name, created_at, updated_at) "
@@ -106,8 +107,8 @@ def edit(template_id):
     template = get_template(template_id, g.user["id"])
     return render_template(
         "routines/edit.html", template=template, items=template_exercises(template_id),
-        library=group_by_muscle(search_exercises()), errors={},
-        schedule=upcoming_schedule(g.user["id"], template_id), today=local_today().isoformat(),
+        library=library(g.user["id"]), errors={},
+        schedule=active_series(g.user["id"], template_id), today=local_today().isoformat(),
     )
 
 
@@ -132,8 +133,7 @@ def add_exercise(template_id):
     exercise_id = parse_int(request.form.get("exercise_id"), 1, 10**9)
     sets = parse_int(request.form.get("target_sets"), *SETS_RANGE)
     reps = parse_int(request.form.get("target_reps"), *REPS_RANGE)
-    exercise = exercise_id and query_one(
-        "SELECT id, name FROM exercises WHERE id = ? AND created_by IS NULL", (exercise_id,))
+    exercise = get_visible(exercise_id, g.user["id"])
     if not exercise:
         flash("Choose an exercise from the library.", "error")
     elif sets is None or reps is None:
@@ -217,54 +217,29 @@ def delete(template_id):
     )
 
 
-# ------------------------------------------------------------------ scheduling (for PB-37)
-# Pick a date for a template. Sprint 4 (PB-43 to PB-45) adds the weekly calendar,
-# weekly repeats and automatic "done" marking on top of this table.
-
-SCHEDULE_DAYS_AHEAD = 365
-
-
-def upcoming_schedule(user_id, template_id=None, limit=None):
-    sql = ("SELECT sw.id, sw.scheduled_date, sw.template_id, t.name FROM scheduled_workouts sw "
-           "JOIN workout_templates t ON t.id = sw.template_id "
-           "WHERE sw.user_id = ? AND sw.scheduled_date >= ?")
-    params = [user_id, local_today()]
-    if template_id:
-        sql += " AND sw.template_id = ?"
-        params.append(template_id)
-    sql += " ORDER BY sw.scheduled_date, sw.id"
-    if limit:
-        sql += f" LIMIT {int(limit)}"
-    return query_all(sql, tuple(params))
-
+# ------------------------------------------------------------------ scheduling (PB-37, PB-43, PB-44)
+# Calendar view and logic live in schedule.py / planner.py; these routes are the
+# "Schedule" box on a template's page.
 
 @bp.route("/<int:template_id>/schedule", methods=("POST",))
 @login_required
 def schedule(template_id):
-    template = get_template(template_id, g.user["id"])
+    get_template(template_id, g.user["id"])
     day = parse_date(request.form.get("scheduled_date"))
-    today = local_today()
-    if day is None or day < today or day > today + timedelta(days=SCHEDULE_DAYS_AHEAD):
-        flash("Pick a date from today up to a year ahead.", "error")
-    elif query_one("SELECT id FROM scheduled_workouts WHERE user_id = ? AND template_id = ? "
-                   "AND scheduled_date = ?", (g.user["id"], template_id, day)):
-        flash("This template is already scheduled on that date.", "error")
+    error = add_schedule(g.user["id"], template_id, day, request.form.get("repeat") == "1")
+    if error:
+        flash(error, "error")
     else:
-        execute("INSERT INTO scheduled_workouts (user_id, template_id, scheduled_date, created_at) "
-                "VALUES (?, ?, ?, ?)", (g.user["id"], template["id"], day, utcnow()))
-        flash(f"Scheduled for {day:%a %b} {day.day}.", "success")
+        flash(f"Scheduled for {day:%a %b} {day.day}"
+              f"{' and every week after' if request.form.get('repeat') == '1' else ''}.", "success")
     return redirect(url_for("routines.edit", template_id=template_id) + "#schedule")
 
 
 @bp.route("/scheduled/<int:item_id>/remove", methods=("POST",))
 @login_required
 def unschedule(item_id):
-    row = query_one("SELECT * FROM scheduled_workouts WHERE id = ? AND user_id = ?",
-                    (item_id, g.user["id"]))
-    if row is None:
-        abort(404)
-    execute("DELETE FROM scheduled_workouts WHERE id = ?", (item_id,))
-    flash("Removed from your schedule.", "success")
-    return redirect(request.form.get("back") if (request.form.get("back") or "").startswith("/")
-                    and not request.form.get("back", "").startswith("//")
-                    else url_for("routines.index"))
+    flash(remove_schedule(g.user["id"], item_id), "success")
+    back = request.form.get("back") or ""
+    if back.startswith("/") and not back.startswith("//"):
+        return redirect(back)
+    return redirect(url_for("routines.index"))

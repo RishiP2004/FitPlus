@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Admin: exercises{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Preset exercises <span class="hint">(admin)</span></h1>
+  <a class="button" href="{{ url_for('admin.add_exercise') }}">Add exercise</a>
+</div>
+<form method="get" class="inline-form" role="search">
+  <div class="grow">
+    <label for="q">Search by name</label>
+    <input id="q" name="q" type="search" value="{{ q }}">
+  </div>
+  <button class="button secondary" type="submit">Search</button>
+</form>
+<p class="muted">{{ rows|length }} preset exercise{{ '' if rows|length == 1 else 's' }}{% if q %} matching “{{ q }}”{% endif %}</p>
+<div class="table-wrap">
+<table class="history">
+  <thead><tr><th scope="col">Name</th><th scope="col">Muscle group</th><th scope="col">Equipment</th><th scope="col">Times logged</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+    <tr>
+      <td><a href="{{ url_for('exercises.detail', exercise_id=e.id) }}">{{ e.name }}</a></td>
+      <td>{{ e.muscle_group }}</td><td>{{ e.equipment }}</td><td>{{ e.times_logged }}</td>
+      <td class="actions-cell">
+        <a href="{{ url_for('admin.edit_exercise', exercise_id=e.id) }}">Edit</a>
+        <a class="danger-text" href="{{ url_for('admin.remove_exercise', exercise_id=e.id) }}">Remove</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="empty">No exercises found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

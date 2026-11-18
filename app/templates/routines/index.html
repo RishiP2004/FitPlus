@@ -34,11 +34,11 @@
 <p class="empty">No templates yet. Create your first one above.</p>
 {% endif %}
 {% if upcoming %}
-<h2 class="section">Upcoming workouts</h2>
+<h2 class="section">Upcoming workouts <a class="hint" href="{{ url_for('schedule.week') }}">open calendar</a></h2>
 <ul class="plain-list">
   {% for item in upcoming %}
   <li class="row card">
-    <span class="grow"><strong>{{ item.scheduled_date.strftime('%a %b') }} {{ item.scheduled_date.day }}</strong> · <a href="{{ url_for('routines.edit', template_id=item.template_id) }}">{{ item.name }}</a></span>
+    <span class="grow"><strong>{{ item.text }}</strong> · <a href="{{ url_for('routines.edit', template_id=item.template_id) }}">{{ item.name }}</a></span>
     <form method="post" action="{{ url_for('routines.unschedule', item_id=item.id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit" class="link-button danger-text">Remove</button>

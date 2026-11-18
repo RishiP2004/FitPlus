@@ -3,8 +3,10 @@ from flask import Blueprint, g, jsonify, redirect, render_template, url_for
 
 from .db import query_one
 from .profile import get_profile, to_display
+from .cardio import distance_unit, fmt_distance, week_totals
+from .exercises import visible_sql
 from .goals import user_goals
-from .routines import upcoming_schedule
+from .planner import upcoming
 from .security import login_required
 from .stats import local_date, this_week_days, workouts_this_week
 from .util import local_today, weight_unit
@@ -36,7 +38,7 @@ def dashboard():
     profile = get_profile(g.user["id"])
     shown = to_display(profile) if profile else None
     exercise_count = query_one(
-        "SELECT COUNT(*) AS n FROM exercises WHERE created_by IS NULL"
+        f"SELECT COUNT(*) AS n FROM exercises WHERE {visible_sql()}", (g.user["id"],)
     )["n"]
     uid = g.user["id"]
     stats = {
@@ -49,16 +51,19 @@ def dashboard():
     }
     # PB-35: workouts this week (Mon–Sun, local time)
     week = workouts_this_week(uid)
-    done_days = {local_date(w["started_at"]) for w in week}
+    cardio = week_totals(uid)  # PB-40: cardio counts in the weekly totals
+    cardio["distance"] = fmt_distance(cardio["distance_km"], distance_unit(uid)) or "0"
+    cardio["unit"] = distance_unit(uid)
+    done_days = {local_date(w["started_at"]) for w in week} | cardio["days"]
     days = [{"date": d, "label": f"{d:%a}"[:2], "done": d in done_days, "today": d == local_today()}
             for d in this_week_days()]
     # PB-36: goal progress
     goals = user_goals(uid, weight_unit(uid))
     weekly_goal = next((gl for gl in goals if gl["goal_type"] == "workouts_per_week"), None)
     # PB-37: next scheduled workout (today or later) and last workout
-    upcoming = upcoming_schedule(uid, limit=1)
+    upcoming_items = upcoming(uid, limit=1)
     return render_template(
         "dashboard.html", profile=profile, shown=shown, exercise_count=exercise_count,
-        stats=stats, week=week, days=days, goals=goals, weekly_goal=weekly_goal,
-        next_workout=upcoming[0] if upcoming else None, today=local_today(),
+        stats=stats, week=week, cardio=cardio, days=days, goals=goals, weekly_goal=weekly_goal,
+        next_workout=upcoming_items[0] if upcoming_items else None, today=local_today(),
     )

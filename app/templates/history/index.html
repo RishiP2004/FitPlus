@@ -38,6 +38,16 @@
 <p class="empty">{% if filtered %}No workouts in this date range.{% else %}No finished workouts yet. <a href="{{ url_for('workouts.start') }}">Start one</a>.{% endif %}</p>
 {% endif %}
 
+<h2 class="section">Cardio</h2>
+{% if cardio %}
+<ul class="plain-list">
+  {% for c in cardio %}<li>{{ c.performed_on.strftime('%b') }} {{ c.performed_on.day }}, {{ c.performed_on.year }}: <strong>{{ c.activity }}</strong>, {{ c.duration_minutes|num }} min{% if c.distance %}, {{ c.distance }} {{ dunit }}{% endif %}{% if c.calories %}, {{ c.calories }} kcal{% endif %}</li>{% endfor %}
+</ul>
+{% else %}
+<p class="muted">No cardio sessions{% if filtered %} in this date range{% endif %}.</p>
+{% endif %}
+<p><a href="{{ url_for('cardio.index') }}">Log cardio</a></p>
+
 <h2 class="section">Body weight</h2>
 {% if weights %}
 <ul class="plain-list">

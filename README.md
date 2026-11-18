@@ -65,7 +65,28 @@ Charts are inline SVG drawn on the server (no JavaScript library), with a "Show 
 screen readers. Reset tokens are stored as SHA-256 hashes, work once, and are limited to 3 requests
 per hour per account. Sprint 3 tables are in `app/schema/003_*.sql`.
 
-Each story's acceptance criteria are tested in `tests/` (131 tests: 36 Sprint 1, 53 Sprint 2, 42 Sprint 3).
+## Sprint 4 (Nov 9 – Nov 20) — what's in this release (R2 – Feature complete)
+
+| ID | Story | Where |
+|---|---|---|
+| PB-39 | Log cardio: activity, date, duration, distance, calories | `/cardio/`, `app/cardio.py` |
+| PB-40 | Cardio in km or mi; counted in weekly totals (dashboard, weekly goal, history) | `/cardio/`, `/dashboard` |
+| PB-41 | Create custom exercises (name, muscle group, equipment) | `/exercises/new` |
+| PB-42 | Custom exercises private to their creator and usable in templates/workouts | `app/exercises.py` (`visible_sql`) |
+| PB-43 | Weekly calendar: assign templates to days | `/schedule/`, `app/schedule.py`, `app/planner.py` |
+| PB-44 | Repeat scheduled workouts weekly (stop repeating from any week) | calendar and template page |
+| PB-45 | Scheduled workouts marked done automatically when logged | calendar, dashboard |
+| PB-46 | Admin-only exercise management (others get 403) | `/admin/exercises`, `app/admin.py` |
+| PB-47 | Admin: add and edit preset exercises | `/admin/exercises/new`, `/admin/exercises/<id>/edit` |
+| PB-48 | Admin: remove preset exercises (kept in existing history) | `/admin/exercises/<id>/remove` |
+| PB-49 | Delete account and all personal data (password + typed confirmation) | `/profile/delete` |
+| PB-50 | Rest timer between sets: starts on each set, default 90 s, adjustable, alerts | workout page, `static/workout.js` |
+
+Make someone an admin with `flask --app wsgi make-admin someone@example.com`. Sprint 4 schema
+changes are in `app/schema/004_*.sql`.
+
+Each story's acceptance criteria are tested in `tests/` (178 tests: 36 Sprint 1, 53 Sprint 2,
+42 Sprint 3, 47 Sprint 4).
 
 ### Sending password reset emails
 
@@ -122,7 +143,7 @@ pytest -q --cov=app
 
 ```
 app/            Flask app (blueprints: main, auth, password_reset, profile, exercises, routines,
-                workouts, history, goals, progress)
+                workouts, history, goals, progress, cardio, schedule, admin)
   schema/       SQL migrations (SQLite + PostgreSQL)
   templates/    Jinja pages
   static/       CSS + JS

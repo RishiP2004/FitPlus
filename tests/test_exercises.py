@@ -48,7 +48,7 @@ class ExerciseTests(AppTestCase):
 
     # PB-12
     def test_search_by_name_case_insensitive(self):
-        names = [r["name"] for r in search_exercises(q="SQUAT")]
+        names = [r["name"] for r in search_exercises(self.user()["id"], q="SQUAT")]
         self.assertTrue(names)
         self.assertTrue(all("squat" in n.lower() for n in names))
 
@@ -66,17 +66,17 @@ class ExerciseTests(AppTestCase):
 
     # PB-13
     def test_filter_by_muscle_group(self):
-        rows = search_exercises(muscle="Back")
+        rows = search_exercises(self.user()["id"], muscle="Back")
         self.assertTrue(rows)
         self.assertTrue(all(r["muscle_group"] == "Back" for r in rows))
 
     def test_filter_by_equipment(self):
-        rows = search_exercises(equipment="Dumbbell")
+        rows = search_exercises(self.user()["id"], equipment="Dumbbell")
         self.assertTrue(rows)
         self.assertTrue(all(r["equipment"] == "Dumbbell" for r in rows))
 
     def test_filters_combine_with_search(self):
-        rows = search_exercises(q="press", muscle="Chest", equipment="Dumbbell")
+        rows = search_exercises(self.user()["id"], q="press", muscle="Chest", equipment="Dumbbell")
         self.assertTrue(rows)
         for r in rows:
             self.assertIn("press", r["name"].lower())

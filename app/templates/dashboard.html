@@ -13,25 +13,27 @@
 <div class="cards">
   <section class="card" aria-labelledby="week-title">
     <h2 id="week-title">This week</h2>
-    <p><strong>{{ week|length }}</strong> workout{{ '' if week|length == 1 else 's' }}{% if weekly_goal %} of {{ weekly_goal.target_value|int }} planned{% endif %}</p>
+    {% set total = week|length + cardio.count %}
+    <p><strong>{{ total }}</strong> workout{{ '' if total == 1 else 's' }}{% if weekly_goal %} of {{ weekly_goal.target_value|int }} planned{% endif %}</p>
     <div class="week-strip" aria-label="Days with a workout this week">
       {% for d in days %}<span class="{{ 'done' if d.done }}{{ ' today' if d.today }}" title="{{ d.date.strftime('%A') }}{{ ': workout done' if d.done }}">{{ d.label }}</span>{% endfor %}
     </div>
-    {% if week %}<p class="hint">{% for w in week %}{{ w.name }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+    {% if week %}<p class="hint">Strength: {% for w in week %}{{ w.name }}{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+    {% if cardio.count %}<p class="hint">Cardio: {{ cardio.count }} session{{ '' if cardio.count == 1 else 's' }} · {{ cardio.minutes|num }} min · {{ cardio.distance }} {{ cardio.unit }}</p>{% endif %}
   </section>
 
   <section class="card" aria-labelledby="next-title">
     <h2 id="next-title">Next workout</h2>
     {% if next_workout %}
       <p><strong>{{ next_workout.name }}</strong><br>
-        <span class="muted">{% if next_workout.scheduled_date == today %}Today{% else %}{{ next_workout.scheduled_date.strftime('%A, %b') }} {{ next_workout.scheduled_date.day }}{% endif %}</span></p>
+        <span class="muted">{% if next_workout.date == today %}Today{% else %}{{ next_workout.date.strftime('%A, %b') }} {{ next_workout.date.day }}{% endif %}{% if next_workout.repeat %} · repeats weekly{% endif %}</span></p>
       <form method="post" action="{{ url_for('workouts.start') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="template_id" value="{{ next_workout.template_id }}">
         <button type="submit" class="button small">Start it now</button>
       </form>
     {% else %}
-      <p class="muted">Nothing scheduled. Open a <a href="{{ url_for('routines.index') }}">template</a> to schedule it.</p>
+      <p class="muted">Nothing scheduled. Plan your week in the <a href="{{ url_for('schedule.week') }}">calendar</a>.</p>
     {% endif %}
     <h2 class="section">Last workout</h2>
     {% if stats.last %}
@@ -59,7 +61,7 @@
       <a class="button" href="{{ url_for('workouts.start') }}">Start workout</a>
       <a class="button secondary" href="{{ url_for('progress.index') }}">See progress</a>
     </p>
-    <p><a href="{{ url_for('history.index') }}">History</a> · <a href="{{ url_for('history.body_weight') }}">Log body weight</a></p>
+    <p><a href="{{ url_for('cardio.index') }}">Log cardio</a> · <a href="{{ url_for('history.index') }}">History</a> · <a href="{{ url_for('history.body_weight') }}">Log body weight</a></p>
   </section>
   {% if profile %}
   <section class="card">

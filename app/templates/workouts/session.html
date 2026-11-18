@@ -21,7 +21,29 @@
   </form>
   {% endif %}
 </div>
-{% if active %}<p class="hint">Every set is saved as soon as you add it, so you can refresh or close this page and come back.</p>{% endif %}
+{% if active %}<p class="hint">Every set is saved as soon as you add it, so you can refresh or close this page and come back.</p>
+<div id="rest-timer" class="rest-timer card" data-default="90" hidden>
+  <div class="row">
+    <div class="grow">
+      <span class="rest-label" id="rest-label">Rest</span>
+      <span class="rest-time" id="rest-time" role="timer" aria-live="off">1:30</span>
+    </div>
+    <button type="button" class="icon-button" data-rest="-15" aria-label="15 seconds less">−15</button>
+    <button type="button" class="icon-button" data-rest="15" aria-label="15 seconds more">+15</button>
+    <button type="button" class="button small secondary" id="rest-skip">Skip</button>
+  </div>
+  <p class="sr-only" id="rest-status" role="status" aria-live="assertive"></p>
+</div>
+<p class="hint rest-settings">
+  <label class="inline" for="rest-default">Rest timer after each set:
+    <select id="rest-default">
+      {% for s in [30, 45, 60, 90, 120, 150, 180, 240, 300] %}<option value="{{ s }}" {% if s == 90 %}selected{% endif %}>{{ s // 60 }}:{{ '%02d' % (s % 60) }}</option>{% endfor %}
+      <option value="0">Off</option>
+    </select>
+  </label>
+  <button type="button" class="link-button" id="rest-start">Start rest now</button>
+</p>
+{% endif %}
 
 {% for ex in exercises %}
 <section class="card exercise-block" id="ex-{{ ex.id }}">

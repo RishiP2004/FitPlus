@@ -5,7 +5,9 @@ soon as they log a workout, a set or a body weight.
 """
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
+from .cardio import week_totals
 from .db import execute, query_all, query_one
+from .exercises import get_visible, visible_sql
 from .security import login_required
 from .stats import best_lift, current_body_weight, workouts_this_week
 from .util import fmt_weight, parse_float, parse_int, to_kg, utcnow, weight_unit
@@ -42,7 +44,8 @@ def goal_progress(goal, unit, user_id):
         goal["current_text"] = (f"Now {fmt_weight(current, unit)} {unit}, started at "
                                 f"{fmt_weight(start, unit)} {unit}") if current is not None else "No body weight logged"
     elif gtype == "workouts_per_week":
-        done = len(workouts_this_week(user_id))
+        # PB-40: cardio sessions count toward the weekly total too
+        done = len(workouts_this_week(user_id)) + week_totals(user_id)["count"]
         pct = done / target * 100
         goal["title"] = f"{int(target)} workout{'s' if target != 1 else ''} per week"
         goal["current_text"] = f"{done} of {int(target)} done this week"
@@ -64,15 +67,15 @@ def user_goals(user_id, unit):
     return [goal_progress(r, unit, user_id) for r in rows]
 
 
-def _lift_choices():
-    return query_all("SELECT id, name FROM exercises WHERE created_by IS NULL "
-                     "AND equipment <> 'Bodyweight' ORDER BY name")
+def _lift_choices(user_id):
+    return query_all(f"SELECT id, name FROM exercises WHERE {visible_sql()} "
+                     "AND equipment <> 'Bodyweight' ORDER BY LOWER(name)", (user_id,))
 
 
 def _render(unit, errors=None, form=None, status=200):
     return render_template(
         "goals/index.html", goals=user_goals(g.user["id"], unit), unit=unit, types=GOAL_TYPES,
-        exercises=_lift_choices(), errors=errors or {}, form=form or {"goal_type": "target_weight"},
+        exercises=_lift_choices(g.user["id"]), errors=errors or {}, form=form or {"goal_type": "target_weight"},
     ), status
 
 
@@ -107,8 +110,7 @@ def index():
                 errors[field] = "Log your body weight or set up your profile first, so we know where you're starting."
         else:
             exercise_id = parse_int(form.get("exercise_id"), 1, 10**9)
-            if not exercise_id or not query_one(
-                    "SELECT id FROM exercises WHERE id = ? AND created_by IS NULL", (exercise_id,)):
+            if not get_visible(exercise_id, g.user["id"]):
                 errors["exercise_id"] = "Choose an exercise."
             else:
                 start = best_lift(g.user["id"], exercise_id)

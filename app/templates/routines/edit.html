@@ -75,13 +75,14 @@
       <label for="scheduled_date">Do this workout on</label>
       <input id="scheduled_date" name="scheduled_date" type="date" min="{{ today }}" value="{{ today }}" required>
     </div>
+    <label class="inline"><input type="checkbox" name="repeat" value="1"> Repeat every week</label>
     <button type="submit" class="button secondary">Schedule</button>
   </form>
   {% if schedule %}
   <ul class="plain-list">
     {% for item in schedule %}
     <li class="row">
-      <span class="grow">{{ item.scheduled_date.strftime('%a %b') }} {{ item.scheduled_date.day }}, {{ item.scheduled_date.year }}</span>
+      <span class="grow">{{ item.text }}</span>
       <form method="post" action="{{ url_for('routines.unschedule', item_id=item.id) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="back" value="{{ url_for('routines.edit', template_id=template.id) }}#schedule">

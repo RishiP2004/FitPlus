@@ -7,7 +7,7 @@ a page refresh, a closed tab or a logout, and the app sends the user back to it.
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .db import execute, query_all, query_one
-from .exercises import group_by_muscle, search_exercises
+from .exercises import get_visible, library
 from .routines import template_exercises, user_templates
 from .security import login_required
 from .util import fmt_weight, parse_float, parse_int, to_kg, utcnow, weight_unit
@@ -185,7 +185,7 @@ def view(session_id):
     return render_template(
         "workouts/session.html", session=session, exercises=exercises, total_sets=total_sets,
         volume=volume, unit=unit, active=session["finished_at"] is None,
-        library=group_by_muscle(search_exercises()), notes_max=NOTES_MAX,
+        library=library(g.user["id"]), notes_max=NOTES_MAX,
         edit_set=parse_int(request.args.get("edit"), 1, 10**12),
     )
 
@@ -197,8 +197,7 @@ def view(session_id):
 def add_exercise(session_id):
     get_session(session_id, g.user["id"])
     exercise_id = parse_int(request.form.get("exercise_id"), 1, 10**9)
-    exercise = exercise_id and query_one(
-        "SELECT id, name FROM exercises WHERE id = ? AND created_by IS NULL", (exercise_id,))
+    exercise = get_visible(exercise_id, g.user["id"])
     if not exercise:
         flash("Choose an exercise from the library.", "error")
         return _back(session_id)

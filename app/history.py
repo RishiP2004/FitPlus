@@ -1,6 +1,7 @@
 """Workout history (PB-21, PB-22) and body weight log (PB-26)."""
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
+from .cardio import cardio_sessions, distance_unit, fmt_distance
 from .db import execute, integrity_errors, query_all, query_one
 from .security import login_required
 from .util import (fmt_weight, local_day_bounds_utc, local_today, parse_date, parse_float,
@@ -70,8 +71,13 @@ def index():
     weights = body_weights(g.user["id"], day_from, day_to)
     for w in weights:
         w["weight"] = fmt_weight(w["weight_kg"], unit)
+    dunit = distance_unit(g.user["id"])
+    cardio = cardio_sessions(g.user["id"], day_from, day_to)
+    for c in cardio:
+        c["distance"] = fmt_distance(c["distance_km"], dunit)
     return render_template(
         "history/index.html", sessions=sessions, weights=weights, unit=unit,
+        cardio=cardio, dunit=dunit,
         raw_from=raw_from, raw_to=raw_to, errors=errors,
         filtered=bool(day_from or day_to), status=400 if errors else 200,
     ), 400 if errors else 200
