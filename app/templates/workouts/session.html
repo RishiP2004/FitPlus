@@ -21,6 +21,19 @@
   </form>
   {% endif %}
 </div>
+{% if stale %}
+<div class="card notice stale-warning" role="alert">
+  <h2>This workout is still open from {{ session.started_at|local(false) }}</h2>
+  <p>It looks like it was never finished. Finish it now (we'll use the time of your last set as the end, so the duration stays realistic) or discard it.</p>
+  <div class="actions">
+    <form method="post" action="{{ url_for('workouts.finish', session_id=session.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="button small">Finish it</button>
+    </form>
+    <a class="button small secondary" href="{{ url_for('workouts.delete', session_id=session.id) }}">Discard</a>
+  </div>
+</div>
+{% endif %}
 {% if active %}<p class="hint">Every set is saved as soon as you add it, so you can refresh or close this page and come back.</p>
 <div id="rest-timer" class="rest-timer card" data-default="90" hidden>
   <div class="row">

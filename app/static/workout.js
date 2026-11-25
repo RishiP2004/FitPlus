@@ -6,6 +6,11 @@
     var tick = function () {
       var s = Math.max(0, Math.floor((Date.now() - started.getTime()) / 1000));
       var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      if (h >= 24) {  // left open for days: show "27 days 7 h" instead of "655:48:41"
+        var d = Math.floor(h / 24);
+        el.textContent = "open for " + d + (d === 1 ? " day " : " days ") + (h % 24) + " h";
+        return;
+      }
       el.textContent = (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(sec).padStart(2, "0") + " elapsed";
     };
     tick();

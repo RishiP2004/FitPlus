@@ -188,3 +188,5 @@ svg.chart circle:hover, svg.chart .bar:hover { opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .rest-timer.rest-done { animation: none; } }
 .rest-settings { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 .rest-settings select { width: auto; padding: .25rem .4rem; }
+.stale-warning { border-left-color: var(--error); margin: 1rem 0; }
+.rest-settings .link-button { color: var(--brand); text-decoration: underline; }

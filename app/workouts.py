@@ -4,6 +4,8 @@ A session is saved to the database the moment it starts, and every set is saved 
 soon as it is added. An unfinished session (finished_at IS NULL) therefore survives
 a page refresh, a closed tab or a logout, and the app sends the user back to it.
 """
+from datetime import timedelta
+
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .db import execute, query_all, query_one
@@ -105,6 +107,14 @@ def last_performance(user_id, exercise_id, session):
     return {"started_at": prev["started_at"], "sets": sets}
 
 
+STALE_AFTER = timedelta(hours=6)
+
+
+def is_stale(session):
+    """An unfinished workout started more than 6 hours ago was most likely forgotten."""
+    return session["finished_at"] is None and utcnow() - session["started_at"] > STALE_AFTER
+
+
 def _renumber_sets(item_id):
     rows = query_all("SELECT id, set_number FROM session_sets WHERE session_exercise_id = ? "
                      "ORDER BY set_number, id", (item_id,))
@@ -184,7 +194,7 @@ def view(session_id):
         ex["last"] = last
     return render_template(
         "workouts/session.html", session=session, exercises=exercises, total_sets=total_sets,
-        volume=volume, unit=unit, active=session["finished_at"] is None,
+        volume=volume, unit=unit, active=session["finished_at"] is None, stale=is_stale(session),
         library=library(g.user["id"]), notes_max=NOTES_MAX,
         edit_set=parse_int(request.args.get("edit"), 1, 10**12),
     )
@@ -231,8 +241,8 @@ def add_set(session_id, item_id):
         return _back(session_id, f"#ex-{item_id}")
     count = query_one("SELECT COUNT(*) AS n FROM session_sets WHERE session_exercise_id = ?",
                       (item["id"],))["n"]
-    execute("INSERT INTO session_sets (session_exercise_id, set_number, reps, weight_kg) "
-            "VALUES (?, ?, ?, ?)", (item["id"], count + 1, *values))
+    execute("INSERT INTO session_sets (session_exercise_id, set_number, reps, weight_kg, logged_at) "
+            "VALUES (?, ?, ?, ?, ?)", (item["id"], count + 1, *values, utcnow()))
     return _back(session_id, f"#ex-{item_id}")
 
 
@@ -275,11 +285,22 @@ def finish(session_id):
     if not sets:
         flash("Log at least one set before finishing, or discard this workout.", "error")
         return _back(session_id)
-    now = utcnow()
-    duration = max(0, int((now - session["started_at"]).total_seconds()))
+    end = utcnow()
+    stale = is_stale(session)
+    if stale:
+        # Left open (e.g. forgot to press Finish): end it at the last logged set, not now.
+        row = query_one(
+            "SELECT ss.logged_at FROM session_sets ss JOIN session_exercises se "
+            "ON se.id = ss.session_exercise_id WHERE se.session_id = ? AND ss.logged_at IS NOT NULL "
+            "ORDER BY ss.logged_at DESC LIMIT 1", (session_id,))
+        last = row["logged_at"] if row else None
+        end = last if last and last >= session["started_at"] else session["started_at"]
+    duration = max(0, int((end - session["started_at"]).total_seconds()))
     execute("UPDATE workout_sessions SET finished_at = ?, duration_seconds = ? WHERE id = ?",
-            (now, duration, session_id))
-    flash("Workout saved to your history.", "success")
+            (end, duration, session_id))
+    flash("Workout saved to your history." + (
+        " It was left open, so we used the time of your last set as the end." if stale else ""),
+        "success")
     return _back(session_id)
 
 

@@ -1,5 +1,7 @@
 # FitPlus — Fitness & Workout Tracker
 
+**Version 1.0.0 — final release.** All 50 backlog items are done; see [CHANGELOG.md](CHANGELOG.md).
+
 CPS714 Group 11 project. A responsive web app to plan workouts, log sessions and track progress.
 
 **Stack:** Python 3.10+ · Flask · SQLite (local) / PostgreSQL (hosted) · bcrypt · GitHub Actions · Render
@@ -85,8 +87,8 @@ per hour per account. Sprint 3 tables are in `app/schema/003_*.sql`.
 Make someone an admin with `flask --app wsgi make-admin someone@example.com`. Sprint 4 schema
 changes are in `app/schema/004_*.sql`.
 
-Each story's acceptance criteria are tested in `tests/` (178 tests: 36 Sprint 1, 53 Sprint 2,
-42 Sprint 3, 47 Sprint 4).
+Each story's acceptance criteria are tested in `tests/` (184 tests: 36 Sprint 1, 53 Sprint 2,
+42 Sprint 3, 47 Sprint 4, 6 final regression tests).
 
 ### Sending password reset emails
 
