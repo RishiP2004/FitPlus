@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>Delete your account</h1>
+  <p>This permanently deletes your account and everything in it: profile, workouts, templates,
+     schedule, cardio, body weight, goals and custom exercises. <strong>This cannot be undone.</strong></p>
+  {% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="password">Your password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <label for="confirm">Type <strong>DELETE</strong> to confirm</label>
+    <input id="confirm" name="confirm" type="text" autocomplete="off" required>
+    <div class="actions section">
+      <button type="submit" class="button danger">Delete my account</button>
+      <a class="button secondary" href="{{ url_for('profile.edit') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

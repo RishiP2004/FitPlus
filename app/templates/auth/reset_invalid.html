@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Link expired{% endblock %}
+{% block content %}
+<div class="form-card">
+  <h1>This link has expired</h1>
+  <p>Password reset links work once and expire after 1 hour.</p>
+  <a class="button" href="{{ url_for('password_reset.forgot') }}">Send a new link</a>
+</div>
+{% endblock %}

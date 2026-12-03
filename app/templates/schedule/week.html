@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Weekly plan{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Week of {{ start.strftime('%b') }} {{ start.day }}</h1>
+  <nav class="segmented" aria-label="Change week">
+    <a href="{{ url_for('schedule.week', week=prev_week) }}">← Previous</a>
+    <a href="{{ url_for('schedule.week', week=this_week) }}" {% if start.isoformat() == this_week %}aria-current="page"{% endif %}>This week</a>
+    <a href="{{ url_for('schedule.week', week=next_week) }}">Next →</a>
+  </nav>
+</div>
+{% if not templates %}
+<p class="card notice">Create a <a href="{{ url_for('routines.index') }}">workout template</a> first, then assign it to days here.</p>
+{% endif %}
+<div class="week-grid">
+  {% for d in days %}
+  <section class="card day{{ ' is-today' if d == today }}{{ ' is-past' if d < today }}" aria-labelledby="day-{{ loop.index }}">
+    <h2 id="day-{{ loop.index }}">{{ d.strftime('%a') }} <span class="muted">{{ d.strftime('%b') }} {{ d.day }}</span>{% if d == today %} <span class="tag">Today</span>{% endif %}</h2>
+    <ul class="plain-list">
+      {% for o in by_day[d] %}
+      <li class="planned{{ ' done' if o.done }}">
+        <a href="{{ url_for('routines.edit', template_id=o.template_id) }}">{{ o.name }}</a>
+        {% if o.repeat %}<span class="hint" title="Repeats every week">↻</span>{% endif %}
+        {% if o.done %}<span class="tag tag-done">✓ Done</span>
+        {% elif d == today %}
+          <form method="post" action="{{ url_for('workouts.start') }}" class="inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="template_id" value="{{ o.template_id }}">
+            <button type="submit" class="button small">Start</button>
+          </form>
+        {% elif d < today %}<span class="tag tag-missed">Missed</span>{% endif %}
+        {% if d >= today and not o.done %}
+        <form method="post" action="{{ url_for('schedule.remove', item_id=o.item_id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="from_date" value="{{ d.isoformat() }}">
+          <button type="submit" class="link-button danger-text" aria-label="Remove {{ o.name }} on {{ d.strftime('%A') }}">{{ 'Stop repeating' if o.repeat else 'Remove' }}</button>
+        </form>
+        {% endif %}
+      </li>
+      {% else %}
+      <li class="muted">Rest day</li>
+      {% endfor %}
+    </ul>
+    {% if templates and d >= today %}
+    <form method="post" action="{{ url_for('schedule.add') }}" class="day-add">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="date" value="{{ d.isoformat() }}">
+      <label class="sr-only" for="tpl-{{ loop.index }}">Template for {{ d.strftime('%A') }}</label>
+      <select id="tpl-{{ loop.index }}" name="template_id" required>
+        <option value="">Add a workout…</option>
+        {% for t in templates %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+      </select>
+      <label class="inline"><input type="checkbox" name="repeat" value="1"> Every week</label>
+      <button type="submit" class="button small secondary">Add</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+<div class="goal{% if goal.achieved %} achieved{% endif %}">
+  <div class="row">
+    <strong class="grow">{{ goal.title }}</strong>
+    <span class="goal-pct">{{ goal.percent }}%{% if goal.achieved %} ✓{% endif %}</span>
+  </div>
+  <div class="progress" role="progressbar" aria-label="{{ goal.title }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ goal.percent }}">
+    <span style="width: {{ goal.percent }}%"></span>
+  </div>
+  <p class="hint">{{ goal.current_text }}</p>
+</div>

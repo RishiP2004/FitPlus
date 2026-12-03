@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Exercise library{% endblock %}
 {% block content %}
-<h1>Exercise library</h1>
+<div class="page-head">
+  <h1>Exercise library</h1>
+  <a class="button secondary" href="{{ url_for('exercises.create') }}">Add custom exercise</a>
+</div>
 <form class="filters" method="get" role="search" id="exercise-filters">
   <div>
     <label for="q">Search by name</label>
@@ -35,7 +38,7 @@
       {% for ex in items %}
       <li class="exercise" data-name="{{ ex.name|lower }}" data-muscle="{{ ex.muscle_group }}" data-equipment="{{ ex.equipment }}" {% if ex.id not in matches %}hidden{% endif %}>
         <a href="{{ url_for('exercises.detail', exercise_id=ex.id) }}">{{ ex.name }}</a>
-        <span class="tags"><span class="tag">{{ ex.muscle_group }}</span><span class="tag tag-alt">{{ ex.equipment }}</span></span>
+        <span class="tags"><span class="tag">{{ ex.muscle_group }}</span><span class="tag tag-alt">{{ ex.equipment }}</span>{% if ex.created_by %}<span class="tag tag-custom">Custom</span>{% endif %}</span>
       </li>
       {% endfor %}
     </ul>

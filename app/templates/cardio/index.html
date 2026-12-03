@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Cardio{% endblock %}
+{% macro err(name) %}{% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro aria(name) %}{% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% block content %}
+<h1>Cardio</h1>
+<section class="card" aria-labelledby="cardio-week">
+  <h2 id="cardio-week">This week</h2>
+  <p class="stat-row">
+    <span><strong>{{ totals.count }}</strong> session{{ '' if totals.count == 1 else 's' }}</span>
+    <span><strong>{{ totals.minutes|num }}</strong> min</span>
+    <span><strong>{{ totals.distance }}</strong> {{ unit }}</span>
+    <span><strong>{{ totals.calories }}</strong> kcal</span>
+  </p>
+</section>
+
+<form method="post" class="card section" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>Log a session</h2>
+  <div class="grid-3">
+    <div>
+      <label for="activity">Activity</label>
+      <select id="activity" name="activity" {{ aria('activity') }}>
+        {% for a in activities %}<option {% if form.activity == a %}selected{% endif %}>{{ a }}</option>{% endfor %}
+      </select>
+      {{ err('activity') }}
+    </div>
+    <div>
+      <label for="performed_on">Date</label>
+      <input id="performed_on" name="performed_on" type="date" max="{{ today }}" value="{{ form.performed_on }}" {{ aria('performed_on') }}>
+      {{ err('performed_on') }}
+    </div>
+    <div>
+      <label for="duration_minutes">Duration (minutes)</label>
+      <input id="duration_minutes" name="duration_minutes" type="number" min="1" max="1440" step="1" value="{{ form.duration_minutes or '' }}" {{ aria('duration_minutes') }}>
+      {{ err('duration_minutes') }}
+    </div>
+    <div>
+      <label for="distance">Distance <span class="hint">(optional)</span></label>
+      <div class="row nowrap">
+        <input id="distance" name="distance" type="number" min="0" step="0.01" inputmode="decimal" value="{{ form.distance or '' }}" {{ aria('distance') }}>
+        <select name="distance_unit" aria-label="Distance unit" class="unit-select">
+          <option value="km" {% if form.distance_unit == 'km' %}selected{% endif %}>km</option>
+          <option value="mi" {% if form.distance_unit == 'mi' %}selected{% endif %}>mi</option>
+        </select>
+      </div>
+      {{ err('distance') }}
+    </div>
+    <div>
+      <label for="calories">Calories <span class="hint">(optional)</span></label>
+      <input id="calories" name="calories" type="number" min="1" step="1" value="{{ form.calories or '' }}" {{ aria('calories') }}>
+      {{ err('calories') }}
+    </div>
+    <div class="align-end"><button type="submit" class="button full">Save session</button></div>
+  </div>
+</form>
+
+<h2 class="section">History</h2>
+{% if sessions %}
+<div class="table-wrap">
+<table class="history">
+  <thead><tr><th scope="col">Date</th><th scope="col">Activity</th><th scope="col">Duration</th><th scope="col">Distance ({{ unit }})</th><th scope="col">Calories</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+  <tbody>
+  {% for s in sessions %}
+    <tr>
+      <td>{{ s.performed_on.strftime('%a %b') }} {{ s.performed_on.day }}, {{ s.performed_on.year }}</td>
+      <td>{{ s.activity }}</td><td>{{ s.duration_minutes|num }} min</td>
+      <td>{{ s.distance or '–' }}</td><td>{{ s.calories or '–' }}</td>
+      <td class="actions-cell"><a class="danger-text" href="{{ url_for('cardio.delete', session_id=s.id) }}">Delete</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<p class="empty">No cardio logged yet.</p>
+{% endif %}
+{% endblock %}

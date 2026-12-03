@@ -129,3 +129,55 @@ def edit():
     return render_template("profile.html", values=values, errors=errors,
                            levels=FITNESS_LEVELS, goals=GOALS, is_new=profile is None,
                            welcome=request.args.get("welcome"))
+
+
+# ------------------------------------------------------------------ PB-49: delete account
+
+# Every table that holds a user's personal data, children first. Each also has
+# ON DELETE CASCADE to users, so this order is a belt-and-braces guarantee.
+PERSONAL_DATA_DELETES = [
+    "DELETE FROM session_sets WHERE session_exercise_id IN (SELECT se.id FROM session_exercises se "
+    "JOIN workout_sessions s ON s.id = se.session_id WHERE s.user_id = ?)",
+    "DELETE FROM session_exercises WHERE session_id IN (SELECT id FROM workout_sessions WHERE user_id = ?)",
+    "DELETE FROM workout_sessions WHERE user_id = ?",
+    "DELETE FROM scheduled_workouts WHERE user_id = ?",
+    "DELETE FROM template_exercises WHERE template_id IN (SELECT id FROM workout_templates WHERE user_id = ?)",
+    "DELETE FROM workout_templates WHERE user_id = ?",
+    "DELETE FROM cardio_sessions WHERE user_id = ?",
+    "DELETE FROM body_weights WHERE user_id = ?",
+    "DELETE FROM goals WHERE user_id = ?",
+    "DELETE FROM password_resets WHERE user_id = ?",
+    "DELETE FROM profiles WHERE user_id = ?",
+    "DELETE FROM exercises WHERE created_by = ?",
+    "DELETE FROM users WHERE id = ?",
+]
+
+
+def delete_user_data(user_id):
+    from .db import get_db
+
+    for sql in PERSONAL_DATA_DELETES:
+        execute(sql, (user_id,), commit=False)
+    get_db().commit()
+
+
+@bp.route("/delete", methods=("GET", "POST"))
+@login_required
+def delete_account():
+    error = None
+    if request.method == "POST":
+        from flask import session
+
+        from .security import verify_password
+
+        user = query_one("SELECT password_hash FROM users WHERE id = ?", (g.user["id"],))
+        if request.form.get("confirm") != "DELETE":
+            error = "Type DELETE in capitals to confirm."
+        elif not verify_password(request.form.get("password", ""), user["password_hash"]):
+            error = "That password isn't right."
+        else:
+            delete_user_data(g.user["id"])
+            session.clear()
+            flash("Your account and all of your data have been deleted.", "success")
+            return redirect(url_for("main.index"))
+    return render_template("delete_account.html", error=error), 400 if error else 200

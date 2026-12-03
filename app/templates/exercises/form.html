@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% macro err(name) %}{% if errors[name] %}<p class="field-error" id="{{ name }}-error">{{ errors[name] }}</p>{% endif %}{% endmacro %}
+{% macro aria(name) %}{% if errors[name] %}aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% block content %}
+<div class="form-card wide">
+  <h1>{{ title }}</h1>
+  {% if not admin %}<p class="muted">Custom exercises are private: only you can see them, and you can use them in templates and workouts.</p>{% endif %}
+  <form method="post" action="{{ action }}" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" maxlength="100" required value="{{ form.name or '' }}" {{ aria('name') }}>
+    {{ err('name') }}
+    <div class="grid-2">
+      <div>
+        <label for="muscle_group">Muscle group</label>
+        <select id="muscle_group" name="muscle_group" required {{ aria('muscle_group') }}>
+          <option value="">Choose…</option>
+          {% for m in muscles %}<option {% if form.muscle_group == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+        </select>
+        {{ err('muscle_group') }}
+      </div>
+      <div>
+        <label for="equipment">Equipment</label>
+        <select id="equipment" name="equipment" required {{ aria('equipment') }}>
+          <option value="">Choose…</option>
+          {% for e in equipment %}<option {% if form.equipment == e %}selected{% endif %}>{{ e }}</option>{% endfor %}
+        </select>
+        {{ err('equipment') }}
+      </div>
+    </div>
+    <label for="instructions">Instructions <span class="hint">({{ 'required' if admin else 'optional' }}, up to 1000 characters)</span></label>
+    <textarea id="instructions" name="instructions" rows="4" maxlength="1000" {{ aria('instructions') }}>{{ form.instructions or '' }}</textarea>
+    {{ err('instructions') }}
+    <div class="actions section">
+      <button type="submit" class="button">{{ submit or 'Save exercise' }}</button>
+      <a class="button secondary" href="{{ cancel }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

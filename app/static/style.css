@@ -76,3 +76,117 @@ fieldset.units legend { font-weight: 600; margin-bottom: .4rem; }
   .grid-3, .filters { grid-template-columns: 1fr; }
   .hero h1 { font-size: 1.7rem; }
 }
+
+/* ---- Sprint 2: templates, workouts, history, body weight ---- */
+input[type=text], input[type=date], textarea {
+  width: 100%; padding: .6rem .7rem; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: var(--surface); color: var(--text);
+}
+textarea { resize: vertical; }
+.flash-info { background: var(--tag); color: var(--text); }
+.page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.section { margin-top: 1.75rem; }
+.row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.inline-form { display: flex; align-items: flex-end; gap: .75rem 1rem; flex-wrap: wrap; margin: 1rem 0; }
+.inline-form > div { flex: 1 1 180px; }
+.inline-form label { margin-top: 0; }
+.inline-form.compact { margin: .5rem 0 0; align-items: center; }
+.inline-form.compact label { display: inline-flex; align-items: center; gap: .4rem; font-weight: 400; margin: 0; }
+.inline-form.compact input { width: 6.5rem; padding: .4rem .5rem; }
+.item-list { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: .6rem; }
+.item-title { font-weight: 600; text-decoration: none; margin-right: .5rem; }
+.plain-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.icon-button { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; width: 2.2rem; height: 2.2rem; font: inherit; cursor: pointer; color: var(--text); }
+.icon-button:disabled, .button:disabled { opacity: .4; cursor: default; }
+.button.danger { background: var(--error); }
+.danger-text { color: var(--error); }
+.align-end { display: flex; align-items: flex-end; }
+.exercise-block { margin-top: 1rem; }
+.exercise-block h2 .hint { margin-left: .5rem; }
+table.sets, table.history { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+table.sets th, table.sets td, table.history th, table.history td { text-align: left; padding: .45rem .5rem; border-bottom: 1px solid var(--border); }
+table.history { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.table-wrap { overflow-x: auto; }
+.actions-cell { display: flex; gap: 1rem; align-items: center; justify-content: flex-end; }
+.actions-cell form { margin: 0; }
+.history-filters { grid-template-columns: 1fr 1fr auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) {
+  .history-filters { grid-template-columns: 1fr; }
+  .inline-form.compact input { width: 5rem; }
+}
+table.history td:first-child { white-space: nowrap; }
+.card > label:first-of-type { margin-top: 0; }
+@media (max-width: 640px) {
+  .nav { gap: .35rem .9rem; }
+}
+
+/* ---- Sprint 3: goals, progress charts, dashboard ---- */
+.progress { height: .6rem; background: var(--tag-alt); border-radius: 999px; overflow: hidden; margin: .4rem 0 .2rem; }
+.progress span { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+.goal + .goal { margin-top: .9rem; }
+.goal-pct { font-weight: 600; font-variant-numeric: tabular-nums; }
+.goal.achieved .goal-pct { color: var(--ok); }
+.goal p.hint { margin: 0; }
+.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.segmented a { padding: .4rem .8rem; text-decoration: none; color: var(--text); }
+.segmented a + a { border-left: 1px solid var(--border); }
+.segmented a[aria-current] { background: var(--brand); color: #fff; }
+.chart-card { margin-top: 1rem; }
+.chart-card select { width: auto; }
+svg.chart { width: 100%; height: auto; display: block; margin-top: .5rem; overflow: visible; }
+svg.chart .grid { stroke: var(--border); stroke-width: 1; }
+svg.chart .axis { fill: var(--muted); font-size: 12px; }
+svg.chart .line-a { fill: none; stroke: var(--brand); stroke-width: 2.5; stroke-linejoin: round; }
+svg.chart .line-a-dot { fill: var(--surface); stroke: var(--brand); stroke-width: 2.5; }
+svg.chart .line-b { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 4; }
+svg.chart .bar { fill: var(--brand); }
+svg.chart circle:hover, svg.chart .bar:hover { opacity: .75; }
+.legend { white-space: nowrap; margin-left: .5rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; vertical-align: middle; margin: 0 .2rem 0 .6rem; border-top: 2.5px solid var(--brand); }
+.key-b { border-top: 2px dashed var(--muted); }
+.chart-data { margin-top: .5rem; }
+.chart-data summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; margin: .5rem 0; text-align: center; font-size: .8rem; }
+.week-strip span { padding: .35rem 0; border-radius: 6px; background: var(--tag-alt); color: var(--muted); }
+.week-strip span.done { background: var(--brand); color: #fff; font-weight: 600; }
+.week-strip span.today { outline: 2px solid var(--brand); outline-offset: -2px; }
+.last-time { margin: .25rem 0 0; font-size: .9rem; color: var(--muted); }
+.goal .row { flex-wrap: nowrap; align-items: baseline; }
+.legend { white-space: normal; display: inline-block; }
+@media (max-width: 640px) {
+  svg.chart .axis { font-size: 22px; }
+  svg.chart circle { r: 6; }
+  .legend { display: block; margin: .25rem 0 0; }
+  .legend .key:first-child { margin-left: 0; }
+}
+
+/* ---- Sprint 4: custom exercises, cardio, calendar, admin, rest timer ---- */
+.tag-custom { background: color-mix(in srgb, var(--brand) 18%, transparent); color: var(--brand-dark); }
+.grid-2 { display: grid; gap: 0 1rem; grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+.week-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top: 1rem; }
+.day h2 { font-size: 1rem; }
+.day.is-today { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.day.is-past { opacity: .75; }
+.planned { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.planned form.inline, form.inline { display: inline; margin: 0; }
+.tag-done { background: var(--ok-bg); color: var(--ok); }
+.tag-missed { background: var(--error-bg); color: var(--error); }
+.day-add { display: grid; gap: .4rem; margin-top: .75rem; }
+.day-add label.inline { margin: 0; font-size: .9rem; }
+.stat-row { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .25rem 0 0; }
+.stat-row strong { font-size: 1.35rem; }
+.row.nowrap { flex-wrap: nowrap; gap: .4rem; }
+.unit-select { width: auto; }
+.rest-timer { position: sticky; top: .5rem; z-index: 5; margin: .75rem 0; border-color: var(--brand); }
+.rest-timer .rest-label { color: var(--muted); margin-right: .5rem; }
+.rest-timer .rest-time { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rest-timer.rest-done { background: var(--ok-bg); animation: rest-pulse 1s ease-in-out 3; }
+.rest-timer.rest-done .rest-time { font-size: 1.15rem; color: var(--ok); }
+@keyframes rest-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .rest-timer.rest-done { animation: none; } }
+.rest-settings { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.rest-settings select { width: auto; padding: .25rem .4rem; }
+.stale-warning { border-left-color: var(--error); margin: 1rem 0; }
+.rest-settings .link-button { color: var(--brand); text-decoration: underline; }
